@@ -3,13 +3,13 @@
 description="Amnezia WG Quick Up"
 
 depend() {
-    need localmount
-    need net
+	need localmount
+	need net
 }
 
 start_pre()
 {
-    iptables -F
+	iptables -F
 	iptables -t nat -F
 	iptables -t mangle -F
 	iptables -X
@@ -20,24 +20,24 @@ start_pre()
 	ip6tables -X
 	ip6tables -t nat -A POSTROUTING -o awg0 -j MASQUERADE
 	sysctl -p
-	sed -i 's/^nameserver .*/nameserver 172.18.20.1/' /etc/resolv.conf
-	resolvconf -u
+#	sed -i 's/^nameserver .*/nameserver 172.18.20.1/' /etc/resolv.conf
+#	resolvconf -u
 }
 
 start() {
-for file in $(grep '\[Interface\]' /etc/amnezia/amneziawg/*.conf -l 2>/dev/null); do
-	interface=$(basename $file .conf)
-	ebegin "Starting Amnezia WG interface $interface"
-	/usr/bin/awg-quick up $file
-done
-eend 0
+	for file in $(grep '\[Interface\]' /etc/amnezia/amneziawg/*.conf -l 2>/dev/null); do
+		interface=$(basename $file .conf)
+		ebegin "Starting Amnezia WG interface $interface"
+		/usr/bin/awg-quick up $file
+	done
+	eend 0
 }
 
 stop() {
-for file in $(grep '\[Interface\]' /etc/amnezia/amneziawg/*.conf -l 2>/dev/null); do
-	interface=$(basename $file .conf)
-	ebegin "Stoping Amnezia WG interface $interface"
-	/usr/bin/awg-quick down $file
-done
-eend 0
+	for file in $(grep '\[Interface\]' /etc/amnezia/amneziawg/*.conf -l 2>/dev/null); do
+		interface=$(basename $file .conf)
+		ebegin "Stoping Amnezia WG interface $interface"
+		/usr/bin/awg-quick down $file
+	done
+	eend 0
 }
